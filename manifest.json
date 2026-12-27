@@ -1,0 +1,8 @@
+{
+  "name": "강대호 캘린더",
+  "short_name": "강대호 캘린더",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1a73e8"
+}
