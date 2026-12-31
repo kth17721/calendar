@@ -626,7 +626,7 @@ async function syncFromGoogle() {
     });
 
     saveLocal();
-    render();
+    renderAll();
     setSyncUI("on", "동기화 완료");
   } catch (e) {
     console.error(e);
