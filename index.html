@@ -572,6 +572,70 @@ async function syncFromGoogle() {
   if (!accessToken) return;
   setSyncUI("busy", "구글 일정 불러오는 중...");
   try {
+    const headers = { Authorization: `Bearer ${accessToken}` };
+
+    // 1) 내 계정에 연결된 모든 캘린더 목록 가져오기 (기본 + 보조)
+    const listRes = await fetch(
+      "https://www.googleapis.com/calendar/v3/users/me/calendarList",
+      { headers }
+    );
+    const listData = await listRes.json();
+    const calendars = listData.items || [];
+
+    // 2) 조회 기간 설정 (작년 1월 1일 ~ 내년 12월 31일)
+    const timeMin = new Date(new Date().getFullYear() - 1, 0, 1).toISOString();
+    const timeMax = new Date(new Date().getFullYear() + 1, 11, 31).toISOString();
+
+    let allItems = [];
+
+    // 3) 모든 캘린더를 돌면서 일정 합치기
+    for (const cal of calendars) {
+      const encodedId = encodeURIComponent(cal.id);
+      const url =
+        `https://www.googleapis.com/calendar/v3/calendars/${encodedId}/events` +
+        `?singleEvents=true&orderBy=startTime&timeMin=${encodeURIComponent(timeMin)}&timeMax=${encodeURIComponent(timeMax)}&maxResults=2500`;
+
+      const evRes = await fetch(url, { headers });
+      if (!evRes.ok) continue;
+
+      const evData = await evRes.json();
+      const items = (evData.items || []).map((ev) => ({
+        ...ev,
+        calendarColor: cal.backgroundColor
+      }));
+      allItems = allItems.concat(items);
+    }
+
+    // 4) 가져온 일정을 화면용 데이터로 변환 (로컬 중복 방지)
+    events = allItems.map((g) => {
+      const startRaw = g.start.dateTime || g.start.date || "";
+      const dateStr = startRaw.slice(0, 10);
+      const timeStr = g.start.dateTime ? startRaw.slice(11, 16) : "";
+      const endRaw = g.end?.dateTime || "";
+      const endTimeStr = endRaw ? endRaw.slice(11, 16) : "";
+      return {
+        id: g.id,
+        googleId: g.id,
+        title: g.summary || "(제목 없음)",
+        date: dateStr,
+        time: timeStr,
+        endTime: endTimeStr,
+        color: g.calendarColor || COLORS[0],
+        repeat: "none"
+      };
+    });
+
+    saveLocal();
+    render();
+    setSyncUI("on", "동기화 완료");
+  } catch (e) {
+    console.error(e);
+    setSyncUI("on", "동기화 실패");
+  }
+}
+  if (!accessToken) return;
+  setSyncUI("busy", "구글 일정 불러오는 중...");
+  try {
     const timeMin = new Date(viewYear, viewMonth - 1, 1).toISOString();
     const timeMax = new Date(viewYear, viewMonth + 2, 0).toISOString();
     const url = `https://www.googleapis.com/calendar/v3/async function fetchAllGoogleCalendarEvents(accessToken) {
