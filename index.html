@@ -632,84 +632,8 @@ async function syncFromGoogle() {
     console.error(e);
     setSyncUI("on", "동기화 실패");
   }
-}
-  if (!accessToken) return;
-  setSyncUI("busy", "구글 일정 불러오는 중...");
-  try {
-    const timeMin = new Date(viewYear, viewMonth - 1, 1).toISOString();
-    const timeMax = new Date(viewYear, viewMonth + 2, 0).toISOString();
-    const url = `https://www.googleapis.com/calendar/v3/async function fetchAllGoogleCalendarEvents(accessToken) {
-  const headers = { Authorization: `Bearer ${accessToken}` };
 
-  // 1) 내 계정에 연결된 모든 캘린더 목록 가져오기
-  const listRes = await fetch(
-    "https://www.googleapis.com/calendar/v3/users/me/calendarList",
-    { headers }
-  );
-  const listData = await listRes.json();
-  const calendars = listData.items || [];
 
-  // 2) 조회 기간 설정 (작년 1월 1일 ~ 내년 12월 31일)
-  const timeMin = new Date(new Date().getFullYear() - 1, 0, 1).toISOString();
-  const timeMax = new Date(new Date().getFullYear() + 1, 11, 31).toISOString();
-
-  let allEvents = [];
-
-  // 3) 기본 + 모든 보조 캘린더 일정 합치기
-  for (const cal of calendars) {
-    const encodedId = encodeURIComponent(cal.id);
-    const url =
-      `https://www.googleapis.com/calendar/v3/calendars/${encodedId}/events` +
-      `?singleEvents=true&orderBy=startTime&timeMin=${encodeURIComponent(timeMin)}&timeMax=${encodeURIComponent(timeMax)}&maxResults=2500`;
-
-    const evRes = await fetch(url, { headers });
-    if (!evRes.ok) continue;
-
-    const evData = await evRes.json();
-    const items = (evData.items || []).map((ev) => ({
-      ...ev,
-      calendarSummary: cal.summary,
-      calendarColor: cal.backgroundColor
-    }));
-    allEvents = allEvents.concat(items);
-  }
-  return allEvents;
-}?singleEvents=false&timeMin=${encodeURIComponent(timeMin)}&timeMax=${encodeURIComponent(timeMax)}&maxResults=250`;
-    const res = await fetch(url, { headers: { Authorization: `Bearer ${accessToken}` } });
-    if (res.status === 401) { accessToken = null; setSyncUI("", "로그인 만료 - 다시 로그인"); return; }
-    const data = await res.json();
-    const gEvents = (data.items || []).filter(it => it.status !== "cancelled").map(it => {
-      const isAllDay = !!it.start?.date;
-      const date = isAllDay ? it.start.date : it.start.dateTime.slice(0, 10);
-      const startTime = isAllDay ? "" : it.start.dateTime.slice(11, 16);
-      const endTime = isAllDay ? "" : (it.end?.dateTime ? it.end.dateTime.slice(11, 16) : "");
-      return {
-        id: "g_" + it.id,
-        googleId: it.id,
-        title: it.summary || "(제목 없음)",
-        date,
-        allDay: isAllDay,
-        startTime,
-        endTime,
-        color: "#1a73e8",
-        emoji: "",
-        note: it.description || "",
-        repeat: "none"
-      };
-    });
-    // 로컬 전용 일정은 유지하고 구글 일정 최신 반영
-    const localOnly = events.filter(e => !e.googleId);
-    events = [...localOnly, ...gEvents];
-    saveLocal();
-    renderAll();
-    const now = new Date();
-    setSyncUI("on", `동기화 완료 (${pad(now.getHours())}:${pad(now.getMinutes())})`);
-  } catch (e) {
-    setSyncUI("on", "동기화 오류 발생");
-  }
-}
-
-async function pushEventToGoogle(ev) {
   if (!accessToken) return null;
   const body = {
     summary: ev.emoji ? `${ev.emoji} ${ev.title}` : ev.title,
