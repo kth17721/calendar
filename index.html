@@ -1130,13 +1130,18 @@ document.addEventListener("touchend", (e) => {
   // 위아래 스크롤보다 좌우로 밀은 폭이 더 클 때만 (50px 이상) 동작
   if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 50) {
     if (diffX < 0) {
-      // 왼쪽으로 밀면 -> 다음 달
-      if (typeof nextMonth === "function") nextMonth();
-      else document.querySelector(".btn-next, button:last-of-type")?.click();
+ if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 50) {
+    const btns = Array.from(document.querySelectorAll("button"));
+    if (diffX < 0) {
+      // 왼쪽으로 밀면 -> ">" (다음 달) 버튼 찾아서 클릭
+      const nextBtn = btns.find(b => b.textContent.trim() === ">");
+      if (nextBtn) nextBtn.click();
     } else {
-      // 오른쪽으로 밀면 -> 이전 달
-      if (typeof prevMonth === "function") prevMonth();
-      else document.querySelector(".btn-prev, button:first-of-type")?.click();
+      // 오른쪽으로 밀면 -> "<" (이전 달) 버튼 찾아서 클릭
+      const prevBtn = btns.find(b => b.textContent.trim() === "<");
+      if (prevBtn) prevBtn.click();
+    }
+  }
     }
   }
 }, { passive: true });
