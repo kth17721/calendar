@@ -428,7 +428,7 @@
 // 예: const GOOGLE_CLIENT_ID = "993616383969-ohmqjl1dqt6bevnmblg71c1rg4fndpnu.apps.googleusercontent.com";
 // =========================================================================
 const GOOGLE_CLIENT_ID = "993616383969-ohmqjl1dqt6bevnmblg71c1rg4fndpnu.apps.googleusercontent.com";
-const GOOGLE_SCOPES = "https://www.googleapis.com/auth/calendar.events";
+const GOOGLE_SCOPES = "https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.readonly";
 
 const STORAGE_KEY = "kang_calendar_events_v4";
 const COLORS = ["#1a73e8", "#0b8043", "#e67c73", "#f4511e", "#f6bf26", "#8e24aa", "#039be5", "#616161"];
@@ -574,7 +574,43 @@ async function syncFromGoogle() {
   try {
     const timeMin = new Date(viewYear, viewMonth - 1, 1).toISOString();
     const timeMax = new Date(viewYear, viewMonth + 2, 0).toISOString();
-    const url = `https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=false&timeMin=${encodeURIComponent(timeMin)}&timeMax=${encodeURIComponent(timeMax)}&maxResults=250`;
+    const url = `https://www.googleapis.com/calendar/v3/async function fetchAllGoogleCalendarEvents(accessToken) {
+  const headers = { Authorization: `Bearer ${accessToken}` };
+
+  // 1) 내 계정에 연결된 모든 캘린더 목록 가져오기
+  const listRes = await fetch(
+    "https://www.googleapis.com/calendar/v3/users/me/calendarList",
+    { headers }
+  );
+  const listData = await listRes.json();
+  const calendars = listData.items || [];
+
+  // 2) 조회 기간 설정 (작년 1월 1일 ~ 내년 12월 31일)
+  const timeMin = new Date(new Date().getFullYear() - 1, 0, 1).toISOString();
+  const timeMax = new Date(new Date().getFullYear() + 1, 11, 31).toISOString();
+
+  let allEvents = [];
+
+  // 3) 기본 + 모든 보조 캘린더 일정 합치기
+  for (const cal of calendars) {
+    const encodedId = encodeURIComponent(cal.id);
+    const url =
+      `https://www.googleapis.com/calendar/v3/calendars/${encodedId}/events` +
+      `?singleEvents=true&orderBy=startTime&timeMin=${encodeURIComponent(timeMin)}&timeMax=${encodeURIComponent(timeMax)}&maxResults=2500`;
+
+    const evRes = await fetch(url, { headers });
+    if (!evRes.ok) continue;
+
+    const evData = await evRes.json();
+    const items = (evData.items || []).map((ev) => ({
+      ...ev,
+      calendarSummary: cal.summary,
+      calendarColor: cal.backgroundColor
+    }));
+    allEvents = allEvents.concat(items);
+  }
+  return allEvents;
+}?singleEvents=false&timeMin=${encodeURIComponent(timeMin)}&timeMax=${encodeURIComponent(timeMax)}&maxResults=250`;
     const res = await fetch(url, { headers: { Authorization: `Bearer ${accessToken}` } });
     if (res.status === 401) { accessToken = null; setSyncUI("", "로그인 만료 - 다시 로그인"); return; }
     const data = await res.json();
