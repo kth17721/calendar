@@ -630,7 +630,7 @@ async function syncFromGoogle() {
     setSyncUI("on", "동기화 완료");
   } catch (e) {
     console.error(e);
-    setSyncUI("on", "동기화 실패");
+  setSyncUI("on", "실패: " + (e.message || e));
   }
 
 
