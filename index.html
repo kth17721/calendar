@@ -682,6 +682,7 @@ async function deleteEventFromGoogle(googleId) {
 
 // 반복 일정 전개
 function matchesDate(ev, key) {
+  if (ev.completed) return false; 
   if (ev.date === key) return true;
   if (!ev.repeat || ev.repeat === "none") return false;
   if (key < ev.date) return false;
@@ -853,6 +854,7 @@ function renderDailyList() {
           <div class="daily-meta">${badges.join("")}${ev.note ? `<span>${ev.note}</span>` : ""}</div>
         </div>
         ${ev.emoji ? `<div class="daily-emoji">${ev.emoji}</div>` : ""}
+  <button class="done-btn" onclick="event.stopPropagation(); completeEvent('${ev.id}')" style="margin-left:6px; padding:4px 8px; font-size:12px; border-radius:6px; border:1px solid #1a73e8; background:#fff; color:#1a73e8; cursor:pointer; flex-shrink:0;">완료</button>
       </div>`;
     });
   }
@@ -867,7 +869,13 @@ function renderAll() {
   renderMiniGrid();
   renderDailyList();
 }
-
+function completeEvent(id) {
+  const target = events.find(e => e.id === id);
+  if (!target) return;
+  target.completed = true;
+  saveLocal();
+  renderAll();
+}
 function openSplitView() {
   splitMode = true;
   document.getElementById("fullMonthView").classList.add("hidden");
