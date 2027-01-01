@@ -423,10 +423,6 @@
 </div>
 
 <script>
-// =========================================================================
-// ★ 1단계에서 발급받은 Google OAuth 클라이언트 ID를 아래 따옴표 안에 넣어주세요!
-// 예: const GOOGLE_CLIENT_ID = "993616383969-ohmqjl1dqt6bevnmblg71c1rg4fndpnu.apps.googleusercontent.com";
-// =========================================================================
 const GOOGLE_CLIENT_ID = "993616383969-ohmqjl1dqt6bevnmblg71c1rg4fndpnu.apps.googleusercontent.com";
 const GOOGLE_SCOPES = "https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.readonly";
 
@@ -618,7 +614,8 @@ async function syncFromGoogle() {
         googleId: g.id,
         title: g.summary || "(제목 없음)",
         date: dateStr,
-        time: timeStr,
+        allDay: !g.start.dateTime,
+        startTime: timeStr,
         endTime: endTimeStr,
         color: g.calendarColor || COLORS[0],
         repeat: "none"
@@ -630,8 +627,9 @@ async function syncFromGoogle() {
     setSyncUI("on", "동기화 완료");
   } catch (e) {
     console.error(e);
-  setSyncUI("on", "실패: " + (e.message || e));
+    setSyncUI("on", "실패: " + (e.message || e));
   }
+}
 
 async function saveEventToGoogle(ev) {
   if (!accessToken) return null;
@@ -682,7 +680,7 @@ async function deleteEventFromGoogle(googleId) {
 
 // 반복 일정 전개
 function matchesDate(ev, key) {
-  if (ev.completed) return false; 
+  if (ev.completed) return false;
   if (ev.date === key) return true;
   if (!ev.repeat || ev.repeat === "none") return false;
   if (key < ev.date) return false;
@@ -854,7 +852,7 @@ function renderDailyList() {
           <div class="daily-meta">${badges.join("")}${ev.note ? `<span>${ev.note}</span>` : ""}</div>
         </div>
         ${ev.emoji ? `<div class="daily-emoji">${ev.emoji}</div>` : ""}
-  <button class="done-btn" onclick="event.stopPropagation(); completeEvent('${ev.id}')" style="margin-left:6px; padding:4px 8px; font-size:12px; border-radius:6px; border:1px solid #1a73e8; background:#fff; color:#1a73e8; cursor:pointer; flex-shrink:0;">완료</button>
+        <button class="done-btn" onclick="event.stopPropagation(); completeEvent('${ev.id}')" style="margin-left:6px; padding:4px 8px; font-size:12px; border-radius:6px; border:1px solid #1a73e8; background:#fff; color:#1a73e8; cursor:pointer; flex-shrink:0;">완료</button>
       </div>`;
     });
   }
@@ -990,7 +988,7 @@ async function saveEvent() {
   renderAll();
 
   if (accessToken) {
-    const gid = await pushEventToGoogle(ev);
+    const gid = await saveEventToGoogle(ev);
     if (gid && !ev.googleId) {
       ev.googleId = gid;
       saveLocal();
@@ -1122,6 +1120,7 @@ document.getElementById("drawerReset").addEventListener("click", () => {
 loadEvents();
 bindGestures();
 renderAll();
+
 // ===== 화면 좌우 스와이프(슬라이드)로 달 이동 (메뉴 열림 방지) =====
 let touchStartX = 0;
 let touchStartY = 0;
@@ -1156,7 +1155,6 @@ document.addEventListener("touchend", (e) => {
     }
   }
 }, { passive: true });
-  
 </script>
 </body>
 </html>
