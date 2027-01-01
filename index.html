@@ -681,7 +681,7 @@ async function deleteEventFromGoogle(googleId)
 }
 
 // 반복 일정 전개
-function matchesDate(ev, key) {나}
+function matchesDate(ev, key) {
   if (ev.completed) return false; 
   if (ev.date === key) return true;
   if (!ev.repeat || ev.repeat === "none") return false;
