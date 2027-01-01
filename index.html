@@ -319,6 +319,10 @@
   <button class="drawer-item" id="drawerSync">🔄 지금 구글 캘린더 동기화</button>
   <button class="drawer-item" id="drawerExport">.ics 파일로 내보내기</button>
   <button class="drawer-item" id="drawerReset">기본 예시 일정 복원</button>
+  <label class="drawer-item" style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+    <input type="checkbox" id="showCompletedChk" style="width:16px; height:16px; cursor:pointer;" />
+    <span>완료된 일정 보기</span>
+  </label>
   <button class="drawer-item" id="drawerLogout" style="color:var(--danger); display:none;">로그아웃</button>
 </aside>
 
@@ -477,6 +481,7 @@ let pickedColor = COLORS[0];
 let pickedEmoji = "";
 let activeEmojiCat = "기본";
 let pickedDows = [];
+  let showCompleted = false;
 
 // 구글 인증 상태
 let tokenClient = null;
@@ -680,7 +685,7 @@ async function deleteEventFromGoogle(googleId) {
 
 // 반복 일정 전개
 function matchesDate(ev, key) {
-  if (ev.completed) return false;
+  if (ev.completed && !showCompleted) return false;
   if (ev.date === key) return true;
   if (!ev.repeat || ev.repeat === "none") return false;
   if (key < ev.date) return false;
@@ -1116,7 +1121,10 @@ document.getElementById("drawerReset").addEventListener("click", () => {
   events = DEFAULT_EVENTS.map(e => ({ ...e }));
   saveLocal(); renderAll(); closeDrawer();
 });
-
+document.getElementById("showCompletedChk").addEventListener("change", (e) => {
+  showCompleted = e.target.checked;
+  renderAll();
+});
 loadEvents();
 bindGestures();
 renderAll();
