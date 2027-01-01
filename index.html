@@ -1114,34 +1114,37 @@ document.getElementById("drawerReset").addEventListener("click", () => {
 loadEvents();
 bindGestures();
 renderAll();
-  // ===== 화면 좌우 스와이프(슬라이드)로 달 이동 =====
+// ===== 화면 좌우 스와이프(슬라이드)로 달 이동 (메뉴 열림 방지) =====
 let touchStartX = 0;
 let touchStartY = 0;
 
 document.addEventListener("touchstart", (e) => {
+  // 왼쪽 메뉴가 이미 열려 있으면 스와이프 무시
+  const drawer = document.querySelector(".drawer, #drawer");
+  if (drawer && drawer.classList.contains("open")) return;
+
   touchStartX = e.changedTouches[0].screenX;
   touchStartY = e.changedTouches[0].screenY;
 }, { passive: true });
 
 document.addEventListener("touchend", (e) => {
+  // 화면 맨 왼쪽 끝(50px 이내)에서 시작한 스와이프는 무시 (메뉴 열림·뒤로가기 방지)
+  if (touchStartX < 50) return;
+
   const diffX = e.changedTouches[0].screenX - touchStartX;
   const diffY = e.changedTouches[0].screenY - touchStartY;
 
-  // 위아래 스크롤보다 좌우로 밀은 폭이 더 클 때만 (50px 이상) 동작
-  if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 50) {
-    if (diffX < 0) {
- if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 50) {
+  // 위아래보다 좌우로 70px 이상 길게 밀었을 때만 동작
+  if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 70) {
     const btns = Array.from(document.querySelectorAll("button"));
     if (diffX < 0) {
-      // 왼쪽으로 밀면 -> ">" (다음 달) 버튼 찾아서 클릭
+      // 왼쪽으로 밀면 -> ">" (다음 달)
       const nextBtn = btns.find(b => b.textContent.trim() === ">");
       if (nextBtn) nextBtn.click();
     } else {
-      // 오른쪽으로 밀면 -> "<" (이전 달) 버튼 찾아서 클릭
+      // 오른쪽으로 밀면 -> "<" (이전 달)
       const prevBtn = btns.find(b => b.textContent.trim() === "<");
       if (prevBtn) prevBtn.click();
-    }
-  }
     }
   }
 }, { passive: true });
