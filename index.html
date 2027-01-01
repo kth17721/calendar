@@ -633,7 +633,7 @@ async function syncFromGoogle() {
   setSyncUI("on", "실패: " + (e.message || e));
   }
 
-
+async function saveEventToGoogle(ev) {
   if (!accessToken) return null;
   const body = {
     summary: ev.emoji ? `${ev.emoji} ${ev.title}` : ev.title,
