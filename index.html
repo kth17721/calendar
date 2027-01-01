@@ -668,7 +668,7 @@ async function saveEventToGoogle(ev) {
   }
 }
 
-async function deleteEventFromGoogle(googleId) 
+async function deleteEventFromGoogle(googleId) {
   if (!accessToken || !googleId) return;
   try {
     setSyncUI("busy", "구글에서 삭제 중...");
